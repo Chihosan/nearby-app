@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="近くの場所通知">
+<title>近くの場所通知</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,sans-serif;background:#f5f5f0;min-height:100vh;padding-bottom:40px}
+.topbar{background:#fff;border-bottom:0.5px solid #ddd;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
+.topbar-icon{width:32px;height:32px;border-radius:8px;background:#1D9E75;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0}
+.topbar h1{font-size:16px;font-weight:600;color:#111}
+.topbar p{font-size:11px;color:#888}
+.body{padding:16px}
+.sbar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:0.5px solid #ddd;background:#fff;margin-bottom:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:#aaa;flex-shrink:0}
+.dot.on{background:#1D9E75;animation:pulse 1.5s infinite}
+.dot.err{background:#E24B4A}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.stxt{flex:1;font-size:12px;color:#666;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{padding:8px 14px;border-radius:9px;border:0.5px solid #ccc;background:#fff;color:#111;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:active{opacity:.7}
+.btn.g{background:#1D9E75;border-color:#1D9E75;color:#fff}
+.btn.s{background:#E24B4A;border-color:#E24B4A;color:#fff}
+.btn.r{color:#E24B4A;border-color:transparent;background:transparent}
+.tabs{display:flex;gap:2px;background:#e5e5e0;border-radius:10px;padding:3px;margin-bottom:14px}
+.tab{flex:1;padding:8px 4px;text-align:center;font-size:12px;border-radius:8px;cursor:pointer;color:#666;border:none;background:transparent;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tab.on{background:#fff;color:#111;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.slbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#aaa;margin-bottom:8px}
+.card{border:0.5px solid #ddd;border-radius:12px;padding:12px 13px;background:#fff;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.card.near{border-color:#1D9E75;background:#E1F5EE}
+.pico{width:36px;height:36px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;color:#0F6E56}
+.card.near .pico{background:#1D9E75;color:#fff}
+.pinfo{flex:1;min-width:0}
+.pname{font-size:14px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcoord{font-size:11px;color:#aaa;font-family:monospace;margin-top:1px}
+.rbadge{display:inline-flex;align-items:center;gap:3px;background:#f0f0ec;border-radius:20px;padding:2px 7px;font-size:11px;color:#777;margin-top:3px}
+.pdist{text-align:right;flex-shrink:0;min-width:60px}
+.dv{font-size:14px;font-weight:600;color:#111}
+.dv.near{color:#0F6E56}
+.dl{font-size:11px;color:#aaa}
+.empty{text-align:center;padding:2rem 1rem;color:#aaa;font-size:13px;line-height:1.8}
+.form-card{border:0.5px solid #ddd;border-radius:12px;padding:14px;background:#fff;margin-bottom:14px}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:12px;color:#666;margin-bottom:4px;font-weight:500}
+.field input{width:100%;padding:10px 12px;border-radius:9px;border:0.5px solid #ccc;background:#f9f9f7;color:#111;font-size:15px;font-family:-apple-system,sans-serif;-webkit-appearance:none}
+.field input:focus{outline:none;border-color:#1D9E75;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint{font-size:12px;color:#999;margin-bottom:10px;line-height:1.6}
+.hint a{color:#1D9E75;cursor:pointer;text-decoration:none;font-weight:500}
+.frow{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.info{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;background:#E1F5EE;font-size:12px;color:#085041;margin-bottom:12px;line-height:1.5}
+.err{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;background:#fff0f0;border:0.5px solid #fcc;font-size:12px;color:#c00;margin-bottom:12px;line-height:1.5}
+.logitem{font-size:13px;padding:8px 12px;border-left:3px solid #1D9E75;background:#E1F5EE;border-radius:0 8px 8px 0;margin-bottom:7px;color:#085041}
+.near-banner{background:#1D9E75;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px;animation:fadein .3s}
+@keyframes fadein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-icon"><i class="ti ti-map-pin"></i></div>
+  <div>
+    <h1>近くの場所通知</h1>
+    <p>保存した場所に近づいたらお知らせ</p>
+  </div>
+</div>
+
+<div class="body">
+
+  <div id="msg-area"></div>
+
+  <div class="sbar">
+    <div class="dot" id="dot"></div>
+    <span class="stxt" id="stxt">「追跡開始」を押してください</span>
+    <button class="btn g" id="tbtn" onclick="toggleTracking()">
+      <i class="ti ti-crosshair"></i> 追跡開始
+    </button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" id="t-places" onclick="go('places')"><i class="ti ti-map-pin"></i> 場所</button>
+    <button class="tab" id="t-add" onclick="go('add')"><i class="ti ti-plus"></i> 追加</button>
+    <button class="tab" id="t-log" onclick="go('log')"><i class="ti ti-bell"></i> 通知履歴</button>
+  </div>
+
+  <div id="v-places">
+    <div class="slbl">保存した場所 <span id="cnt"></span></div>
+    <div id="plist"></div>
+  </div>
+
+  <div id="v-add" style="display:none">
+    <div class="form-card">
+      <div class="slbl" style="margin-bottom:10px">新しい場所を追加</div>
+      <div class="hint">
+        <b>Google マップから座標を取得：</b><br>
+        目的地を長押し → 画面下に表示される数字（緯度, 経度）をタップしてコピー
+      </div>
+      <div class="field">
+        <label>場所の名前</label>
+        <input id="iname" type="text" placeholder="例：コンビニ、駅、公園">
+      </div>
+      <div class="two">
+        <div class="field">
+          <label>緯度</label>
+          <input id="ilat" type="number" placeholder="35.6762" step="any" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>経度</label>
+          <input id="ilng" type="number" placeholder="139.6503" step="any" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field">
+        <label>通知距離（メートル）</label>
+        <input id="irad" type="number" placeholder="200" value="200" min="10" max="5000" inputmode="numeric">
+      </div>
+      <div class="hint">
+        <a onclick="useHere()"><i class="ti ti-crosshair"></i> 現在地の座標を使う</a>
+      </div>
+      <div class="frow">
+        <button class="btn" onclick="clearF()">クリア</button>
+        <button class="btn g" onclick="addPlace()"><i class="ti ti-plus"></i> 追加する</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="v-log" style="display:none">
+    <div class="slbl">通知履歴</div>
+    <div id="loglist"></div>
+  </div>
+
+</div>
+
+<script>
+var places, log, nid, wid=null, pos=null, tracking=false;
+
+try { places = JSON.parse(localStorage.getItem('places') || 'null') || [
+  {id:1,name:"東京駅",lat:35.6812,lng:139.7671,radius:300,notified:false},
+  {id:2,name:"渋谷スクランブル交差点",lat:35.6595,lng:139.7004,radius:200,notified:false}
+]; } catch(e) { places = []; }
+
+try { log = JSON.parse(localStorage.getItem('log') || '[]'); } catch(e) { log = []; }
+try { nid = parseInt(localStorage.getItem('nid') || '3'); } catch(e) { nid = 3; }
+
+function save(){
+  try{localStorage.setItem('places',JSON.stringify(places));localStorage.setItem('log',JSON.stringify(log));localStorage.setItem('nid',String(nid));}catch(e){}
+}
+
+function hav(a,b,c,d){
+  var R=6371000,dL=(c-a)*Math.PI/180,dG=(d-b)*Math.PI/180;
+  var x=Math.sin(dL/2)*Math.sin(dL/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dG/2)*Math.sin(dG/2);
+  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function fd(m){if(m===null)return'—';return m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m'}
+
+function showMsg(html){document.getElementById('msg-area').innerHTML=html}
+
+function go(t){
+  ['places','add','log'].forEach(function(x){
+    document.getElementById('v-'+x).style.display=x===t?'':'none';
+    document.getElementById('t-'+x).classList.toggle('on',x===t);
+  });
+}
+
+function render(){
+  var el=document.getElementById('plist');
+  document.getElementById('cnt').textContent=places.length?'('+places.length+')':'';
+  if(!places.length){
+    el.innerHTML='<div class="empty"><i class="ti ti-map" style="font-size:28px;display:block;margin-bottom:8px"></i>場所がまだありません<br>「追加」タブから登録してください</div>';
+    return;
+  }
+  var banners='';
+  var html=places.map(function(p){
+    var d=pos?hav(pos.lat,pos.lng,p.lat,p.lng):null;
+    var near=d!==null&&d<=p.radius;
+    if(near) banners+='<div class="near-banner"><i class="ti ti-map-pin"></i>「'+p.name+'」の近くにいます（約'+fd(d)+'）</div>';
+    return'<div class="card'+(near?' near':'')+'">'+
+      '<div class="pico"><i class="ti ti-map-pin"></i></div>'+
+      '<div class="pinfo">'+
+        '<div class="pname">'+p.name+'</div>'+
+        '<div class="pcoord">'+p.lat.toFixed(4)+', '+p.lng.toFixed(4)+'</div>'+
+        '<span class="rbadge"><i class="ti ti-circle-dashed" style="font-size:10px"></i> '+p.radius+'m以内</span>'+
+      '</div>'+
+      '<div class="pdist">'+
+        '<div class="dv'+(near?' near':'')+'">'+fd(d)+'</div>'+
+        '<div class="dl">'+(near?'近くにいます':(d!==null?'現在地から':'未取得'))+'</div>'+
+      '</div>'+
+      '<button class="btn r" onclick="del('+p.id+')" aria-label="削除"><i class="ti ti-trash"></i></button>'+
+    '</div>';
+  }).join('');
+  el.innerHTML=banners+html;
+}
+
+function renderLog(){
+  var el=document.getElementById('loglist');
+  if(!log.length){el.innerHTML='<div class="empty"><i class="ti ti-bell-off" style="font-size:28px;display:block;margin-bottom:8px"></i>通知履歴はありません</div>';return;}
+  el.innerHTML=log.slice().reverse().map(function(n){return'<div class="logitem"><i class="ti ti-bell-ringing"></i> <b>'+n.name+'</b> の近くにいます — '+n.time+'</div>';}).join('');
+}
+
+function del(id){places=places.filter(function(p){return p.id!==id});save();render()}
+
+function addPlace(){
+  var name=document.getElementById('iname').value.trim();
+  var lat=parseFloat(document.getElementById('ilat').value);
+  var lng=parseFloat(document.getElementById('ilng').value);
+  var radius=parseInt(document.getElementById('irad').value)||200;
+  if(!name){alert('名前を入力してください');return}
+  if(isNaN(lat)||isNaN(lng)){alert('緯度・経度を入力してください');return}
+  places.push({id:nid++,name:name,lat:lat,lng:lng,radius:radius,notified:false});
+  save();clearF();render();go('places');
+}
+
+function clearF(){
+  ['iname','ilat','ilng'].forEach(function(x){document.getElementById(x).value='';});
+  document.getElementById('irad').value='200';
+}
+
+function useHere(){
+  if(!pos){alert('先に追跡を開始してください');return}
+  document.getElementById('ilat').value=pos.lat.toFixed(6);
+  document.getElementById('ilng').value=pos.lng.toFixed(6);
+  go('add');
+}
+
+function checkNear(p){
+  places.forEach(function(pl){
+    var d=hav(p.lat,p.lng,pl.lat,pl.lng);
+    if(d<=pl.radius){
+      if(!pl.notified){
+        pl.notified=true;
+        var t=new Date().toLocaleTimeString('ja-JP');
+        log.push({name:pl.name,time:t});
+        save();
+        try{
+          if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+            new Notification('📍 近くの場所',{body:'「'+pl.name+'」の近く（約'+Math.round(d)+'m）'});
+          }
+        }catch(e){}
+        render();
+        renderLog();
+      }
+    } else if(d>pl.radius*1.5){pl.notified=false}
+  });
+}
+
+function toggleTracking(){
+  if(tracking){
+    if(wid!==null){try{navigator.geolocation.clearWatch(wid);}catch(e){}}
+    wid=null;tracking=false;
+    document.getElementById('dot').className='dot';
+    document.getElementById('stxt').textContent='追跡停止中';
+    document.getElementById('tbtn').innerHTML='<i class="ti ti-crosshair"></i> 追跡開始';
+    document.getElementById('tbtn').className='btn g';
+    showMsg('');
+    return;
+  }
+
+  if(!navigator.geolocation){
+    showMsg('<div class="err"><i class="ti ti-alert-triangle" style="font-size:15px;flex-shrink:0"></i>このブラウザは位置情報に対応していません。Safariで開いてください。</div>');
+    return;
+  }
+
+  document.getElementById('stxt').textContent='位置情報を取得中…';
+  document.getElementById('dot').className='dot on';
+  tracking=true;
+  document.getElementById('tbtn').innerHTML='<i class="ti ti-player-stop"></i> 停止';
+  document.getElementById('tbtn').className='btn s';
+  showMsg('<div class="info"><i class="ti ti-info-circle" style="font-size:15px;flex-shrink:0"></i>位置情報の許可ダイアログが表示されたら「許可」を選んでください。</div>');
+
+  try{
+    wid=navigator.geolocation.watchPosition(
+      function(p){
+        pos={lat:p.coords.latitude,lng:p.coords.longitude};
+        var acc=Math.round(p.coords.accuracy);
+        document.getElementById('stxt').textContent=pos.lat.toFixed(4)+', '+pos.lng.toFixed(4)+' (±'+acc+'m)';
+        document.getElementById('dot').className='dot on';
+        showMsg('');
+        checkNear(pos);
+        render();
+      },
+      function(e){
+        document.getElementById('dot').className='dot err';
+        tracking=false;
+        wid=null;
+        document.getElementById('tbtn').innerHTML='<i class="ti ti-crosshair"></i> 追跡開始';
+        document.getElementById('tbtn').className='btn g';
+        var msgs={
+          1:'位置情報の利用が拒否されました。<br>設定アプリ → プライバシーとセキュリティ → 位置情報サービス → Safari → 「このAppの使用中」に変更してください。',
+          2:'位置情報を取得できませんでした。電波状況を確認してください。',
+          3:'位置情報の取得がタイムアウトしました。もう一度お試しください。'
+        };
+        document.getElementById('stxt').textContent='エラー（コード'+e.code+'）';
+        showMsg('<div class="err"><i class="ti ti-alert-triangle" style="font-size:15px;flex-shrink:0"></i><span>'+(msgs[e.code]||'不明なエラーが発生しました（コード:'+e.code+'）')+'</span></div>');
+      },
+      {enableHighAccuracy:true,maximumAge:5000,timeout:20000}
+    );
+  }catch(e){
+    document.getElementById('dot').className='dot err';
+    tracking=false;
+    document.getElementById('tbtn').innerHTML='<i class="ti ti-crosshair"></i> 追跡開始';
+    document.getElementById('tbtn').className='btn g';
+    showMsg('<div class="err"><i class="ti ti-alert-triangle" style="font-size:15px;flex-shrink:0"></i>エラーが発生しました：'+e.message+'</div>');
+  }
+
+  try{
+    if(typeof Notification!=='undefined'&&Notification.permission==='default'){
+      Notification.requestPermission();
+    }
+  }catch(e){}
+}
+
+render();
+renderLog();
+</script>
+</body>
+</html>
